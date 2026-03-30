@@ -11,3 +11,5 @@ const authcontroller = new AuthenticationController()
 
 
 authRouter.post('/signup',authcontroller.handlerSignup.bind(authcontroller));
+
+authRouter.post('/signin',authcontroller.handlersignin.bind(authcontroller));

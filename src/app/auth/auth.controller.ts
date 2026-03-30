@@ -1,6 +1,6 @@
 import type { Request,Response } from "express";
 import{createHmac, randomBytes}from 'node:crypto'
-import{signupPayloadModel }from "./models.js"
+import{signinPayloadModel, signupPayloadModel }from "./models.js"
 import db from "../../db/index.js"
 import { userTable } from "../../db/schema.js";
 import { eq } from "drizzle-orm";
@@ -38,7 +38,30 @@ class AuthenticationController{
             return res.status(201).json({ message: 'user has been created successfully', data : { id: result[0]?.id}})
     }
     
+    public async handlersignin(req:Request,res:Response) {
+       const validationresult= await signinPayloadModel.safeParseAsync(req.body)
+ 
+       if(validationresult.error) return res.status(400).json({message:"body validation failed",error:validationresult.error.issues})
+
+        const{email, password }=validationresult.data
+        
+       const [userselect] = await db.select().from(userTable).where(eq(userTable.email,email))
+        if(!userselect) return res.status(404).json({message:`user with email ${email} does not exsist..`})
+           
+            const salt = userselect.salt!
+    const hash = createHmac('sha256',salt).update(password).digest('hex')
+
+    if (userselect.password !== hash) return res.status(400).json({ message:"invalid crediatails..."})
+   
+            // if user exist then create the token
+        return res.json({message :"signin successfully..", data :{ token: 1}})
+    }
 
 }
 
 export default AuthenticationController;
+
+
+//dry principals applied 
+//dto layer added
+//error code added
