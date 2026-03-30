@@ -9,7 +9,9 @@ import type { Express } from 'express'
 
 
         //routes
-
+    app.get('/',(req,res)=>{
+      return  res.json({'message': 'hello form codeXclub'})
+    })
 
     return app
 
