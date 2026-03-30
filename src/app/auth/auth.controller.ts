@@ -4,6 +4,7 @@ import{signinPayloadModel, signupPayloadModel }from "./models.js"
 import db from "../../db/index.js"
 import { userTable } from "../../db/schema.js";
 import { eq } from "drizzle-orm";
+import { createUserToken, UserTokenPayload } from "./utils/token.js";
 
 
 
@@ -54,7 +55,26 @@ class AuthenticationController{
     if (userselect.password !== hash) return res.status(400).json({ message:"invalid crediatails..."})
    
             // if user exist then create the token
-        return res.json({message :"signin successfully..", data :{ token: 1}})
+
+            const token = createUserToken({id : userselect.id})
+            
+        return res.json({message :"signin successfully..", data :{token}})
+    }
+
+    public async handleprofile(req:Request ,res:Response) {
+         //@ts-ignore
+        const {id} = req.user! as UserTokenPayload
+
+         const [userResult] = await db.select().from(userTable).where(eq(userTable.id,id))
+
+         return res.json({
+            firstName: userResult?.firstName,
+            lastName: userResult?.lastName,
+            email: userResult?.email
+
+         })
+        
+        
     }
 
 }

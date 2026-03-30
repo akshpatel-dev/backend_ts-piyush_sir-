@@ -1,6 +1,7 @@
 import express from 'express'
 import type { Express } from 'express'
 import { authRouter } from './auth/auth.routes.js'
+import { authenticationCheck_Middleware } from './middleware/auth.middleware.js'
 
 
  function CreateApp():Express{
@@ -8,6 +9,7 @@ import { authRouter } from './auth/auth.routes.js'
 
         //middlewares
         app.use(express.json())
+        app.use(authenticationCheck_Middleware())
 
         //routes
     app.get('/',(req,res)=>{
